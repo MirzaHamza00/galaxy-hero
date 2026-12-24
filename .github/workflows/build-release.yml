@@ -1,7 +1,8 @@
 name: Build Play Store release (AAB)
 
-# Builds the App Bundle with the real ads switched on. The bundle is left unsigned here and put on its own branch.
-# It is signed afterwards with the private upload key, which is never stored in this repository.
+# Builds the App Bundle with the real ads switched on.
+# With the signing secrets set, it is signed here and attached to a private draft release.
+# Without them, the unsigned bundle goes to its own branch and is signed afterwards.
 on:
   push:
     branches: [release]
@@ -43,7 +44,32 @@ jobs:
           cd android
           ./gradlew bundleRelease --no-daemon
 
-      - name: Put the bundle on its own branch
+      - name: Sign the bundle on GitHub (only when the signing secrets are set)
+        id: sign
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PW: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          AL: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -z "$KS" ] || [ -z "$PW" ] || [ -z "$AL" ]; then echo "signed=no" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "$KS" | base64 -d > upload.jks
+          cp android/app/build/outputs/bundle/release/app-release.aab "Galaxy-Hero-$VNAME.aab"
+          jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore upload.jks -storepass "$PW" "Galaxy-Hero-$VNAME.aab" "$AL"
+          jarsigner -verify "Galaxy-Hero-$VNAME.aab"
+          rm upload.jks
+          echo "signed=yes" >> "$GITHUB_OUTPUT"
+
+      - name: Attach the signed bundle to a private draft release
+        if: steps.sign.outputs.signed == 'yes'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: release-${{ env.VNAME }}-${{ github.run_number }}
+          name: Galaxy Hero ${{ env.VNAME }} (Play upload, build ${{ github.run_number }})
+          draft: true
+          files: Galaxy-Hero-${{ env.VNAME }}.aab
+
+      - name: Put the unsigned bundle on its own branch
+        if: steps.sign.outputs.signed != 'yes'
         run: |
           mkdir out
           cp android/app/build/outputs/bundle/release/app-release.aab "out/Galaxy-Hero-$VNAME-unsigned.aab"
