@@ -1,0 +1,9 @@
+{
+  "appId": "com.imaginaryworks.galaxyhero",
+  "appName": "Galaxy Hero",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#04161D",
+    "adjustMarginsForEdgeToEdge": "force"
+  }
+}

@@ -1,0 +1,44 @@
+name: Build test APK
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '*.md'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Install Capacitor
+        run: npm install
+      - name: Create and configure the Android project
+        run: scripts/setup-android.sh ${{ github.run_number }} "1.0.${{ github.run_number }}" "${{ vars.ADMOB_APP_ID || 'ca-app-pub-8492279813789325~2385559834' }}"
+      - name: Build the APK
+        run: |
+          cd android
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../Galaxy-Hero-test.apk
+      - name: Publish the APK as a release (easy phone download)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: test-${{ github.run_number }}
+          name: Galaxy Hero test build ${{ github.run_number }}
+          prerelease: true
+          files: Galaxy-Hero-test.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Galaxy-Hero-test-apk
+          path: Galaxy-Hero-test.apk
