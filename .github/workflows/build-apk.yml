@@ -25,11 +25,11 @@ jobs:
       - name: Install Capacitor
         run: npm install
       - name: Create and configure the Android project
-        run: scripts/setup-android.sh ${{ github.run_number }} "1.0.${{ github.run_number }}" "${{ vars.ADMOB_APP_ID || 'ca-app-pub-8492279813789325~2385559834' }}"
+        run: scripts/setup-android.sh ${{ github.run_number }} "$(cat VERSION)" "${{ vars.ADMOB_APP_ID || 'ca-app-pub-8492279813789325~2385559834' }}"
       - name: Build the APK
         run: |
           cd android
-          ./gradlew assembleDebug --no-daemon
+          for i in 1 2 3; do ./gradlew assembleDebug --no-daemon && ok=1 && break; sleep 20; done; [ -n "${ok:-}" ]
           cp app/build/outputs/apk/debug/app-debug.apk ../Galaxy-Hero-test.apk
       - name: Publish the APK as a release (easy phone download)
         uses: softprops/action-gh-release@v2

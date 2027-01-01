@@ -1,6 +1,6 @@
 # Galaxy Hero: Space War privacy policy
 
-Last updated: 24 December 2026
+Last updated: 1 January 2027
 
 Galaxy Hero: Space War is a game made by Imaginary Works ("we"). This policy explains what information the game uses.
 
@@ -8,6 +8,8 @@ Galaxy Hero: Space War is a game made by Imaginary Works ("we"). This policy exp
 
 - **Your game progress** (levels, stars, stardust, ships and settings) is saved only on your device. We do not run a server and we do not receive your progress. If you use Android's own backup, your phone may include it in your personal Google backup.
 - The game has no accounts, no sign-in, no chat and no purchases.
+- If you turn on the evening reminder for the daily gift, the game asks for permission to show notifications. The reminder is made on your phone, nothing is sent to us, and you can turn it off at any time in the daily gift window.
+- If you tap "Send feedback", your own mail app opens. We only receive what you choose to send.
 - We do not ask for your name, email, phone number, location, contacts, photos or any other personal information.
 
 ## Advertising

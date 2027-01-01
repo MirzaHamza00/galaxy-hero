@@ -58,7 +58,23 @@ const HZ=[null,
 /* ---------------- the missions ---------------- */
 const bossGoal={s2:()=>LV.cages===2?'Free both crew members':'Free all '+LV.cages+' crew members',l2:()=>Math.min(freed,LV.cages)+' of '+LV.cages+' crew freed',ok2:()=>freed>=LV.cages,up(w){bossFlow(w);events(w)}};
 const allyStar={s2:()=>'Keep it above 60%',l2:()=>ally?Math.round(ally.hp)+'% left':'',ok2:()=>ally&&ally.hp>=60};
+const PATROL=[['vee','snake','swarm','pincer','divers','gold'],['stingers','spinners','rocks','cross'],['brutes','lancers','flank','mines','bombers']];
 const MIS={
+ /* no boss and no end: wave after wave, a little harder each time, until the ship is lost. S.pt = best wave */
+ patrol:{n:'Endless patrol',win:()=>'Patrol over',goal:()=>'Hold out as long as you can.',s2:()=>S.pt?'Your best: wave '+S.pt:'Set your first record',l2:()=>'',ok2:()=>false,brief:[['zoya','No boss and no end. Raiders keep coming until your ship gives up. How many waves can you take?'],['zoya','Long patrol today. Pick your upgrades well, they stay with you the whole flight.'],['raka','You want to fly around my space all day? Fine. I have plenty of raiders.']],
+  start(){mi.i=0;mi.nw=1.4;mi.g0=Math.min(3,LV.dg);mi.lk=''},
+  hud:()=>({n:'Wave '+Math.max(1,mi.i),v:clamp(mi.i/Math.max(5,S.pt||0)),c:'ok',t:S.pt?'Best '+S.pt:'First patrol'}),
+  up(w){const m=mi;events(w);m.nw-=w;const alive=foes.filter(e=>e.k!=='cage'&&e.k!=='crate'&&e.k!=='rock').length;
+    if(!(m.nw<=0||m.i&&alive<2&&!plan.length&&m.nw<3.2))return;
+    const i=++m.i;wave=i;Object.assign(LV,threat(LV.base,LV.n,m.g0-1+i*.42+i*i*.008));
+    const pool=[...PATROL[0],...(i>2?PATROL[1]:[]),...(i>5?PATROL[2]:[])],pk=()=>{let k;do k=pool[Math.floor(R(pool.length))];while(k===m.lk);return m.lk=k};
+    wv(pk());if(i>4&&R()<.2+i*.04)later(1.4,()=>wv(pk()));if(i>14&&R()<(i-10)*.03)later(3,()=>wv(pk()));
+    if(i%5===0)elite();if(i%10===0){later(2,()=>{foe('brute',0,PH+3,{dv:.5,q:4,m:2.35,r:1.55,cap:1});sfx('warn');warn({n:'Bomb ship'})})}
+    if(i%4===2)foe('cage',R(-PW*.6,PW*.6),PH+1,{vy:-1.4,q:.7});
+    if(S.pt&&i===S.pt+1){sfx('up');wflash=.7;ring(px,py,GOLD,7,.9);banner('New record!','Wave '+i,'Keep going')}
+    else if(i>1)note2('Wave '+i);
+    if(i>1&&i%5===1){drop(0,PH*.5,10+i);say('zoya',J(['Good flying! Have some stardust.','Still here? Impressive.','They are running out of raiders. Almost.']),2.2)}
+    m.nw=Math.max(5.2,8.2-i*.07)}},
  assault:{...bossGoal,n:'Assault',win:()=>bName(LV.boss)+isAre(LV.boss.n),goal:()=>'Break through the raiders.',brief:[['zoya','Raiders took our crews. Break their line and bring our people back.'],['zoya','They hold the next gate. Cut a path through and open every cage you see.'],['zoya','A big patrol is ahead. Hit it hard before it calls for help.']]},
  boss:{...bossGoal,n:'Boss hunt',win:()=>bName(LV.boss)+isAre(LV.boss.n),goal:()=>'Fight past the guards of this sector.',brief:[['zoya','This one guards the whole sector. It is bigger and faster than the last. Aim for the weak spot.'],['zoya','Raka built this machine to stop you. Show him it was a waste of money.'],['zoya','Biggest target yet. Save your black hole for the moment it opens up.']]},
  duel:{...bossGoal,n:'Duel',win:()=>'Raka runs away',goal:()=>'Shoot down Raka, the raider captain.',brief:[['raka','So you are the one stealing my prisoners. Come and fight me.'],['raka','You again! I have a new ship and new missiles. What do you have?'],['raka','No more games. One of us goes home today.']],talk:['Too slow, rescuer!','Try to dodge these!','My turn!']},
@@ -181,5 +197,5 @@ function drawLights(C,sys){ // beams, shields and light on top
 function darkness(){return LV&&LV.mis==='dark'&&st!=='hangar'&&st!=='title'?.95*clamp(T*1.1-.3)*(1-.75*diveK())*(1-(mi.fl||0)*.75)*(phase==='clear'?clamp(1-phT*1.5):1)*(1-warpK):0}
 
 /* ---------------- icons ---------------- */
-const MI_ICO={assault:'M12 3l3 7h6l-5 4.500 2 7-6-4-6 4 2-7L3 10h6z',escort:'M12 3c3 2 4 5 4 8v7H8v-7c0-3 1-6 4-8zM8 13l-4 4v3l4-2M16 13l4 4v3l-4-2M12 8.500v5M9.500 11h5',run:'M4 20L11 4M20 20L13 4M12 20v-3M12 13v-2M12 7.500V6',duel:'M4 4l11 11M20 4L9 15M13 17l4-4M7 13l4 4M4 20l4-4M20 20l-4-4',boss:'M5 11a7 7 0 0 1 14 0v4l-3 2v3H8v-3l-3-2zM9 12.500h.01M15 12.500h.01',hold:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8.500 12l2.500 2.500 4.500-5',mayday:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM5.600 5.600l3.600 3.600M14.800 14.800l3.600 3.600M18.400 5.600l-3.600 3.600M9.200 14.800l-3.600 3.600',hole:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM2.500 15.500c4 3.500 15 1 19-7',dark:'M19 14.500A8 8 0 0 1 9.500 5a8 8 0 1 0 9.500 9.500zM17 4v4M15 6h4',siege:'M3 13h18l-3 6H6zM7 13V9h6v4M13 10h6M9 9V5'};
+const MI_ICO={patrol:'M7 8c-2.500 0-4.500 1.800-4.500 4S4.500 16 7 16c4 0 6-8 10-8 2.500 0 4.500 1.800 4.500 4S19.500 16 17 16c-4 0-6-8-10-8z',assault:'M12 3l3 7h6l-5 4.500 2 7-6-4-6 4 2-7L3 10h6z',escort:'M12 3c3 2 4 5 4 8v7H8v-7c0-3 1-6 4-8zM8 13l-4 4v3l4-2M16 13l4 4v3l-4-2M12 8.500v5M9.500 11h5',run:'M4 20L11 4M20 20L13 4M12 20v-3M12 13v-2M12 7.500V6',duel:'M4 4l11 11M20 4L9 15M13 17l4-4M7 13l4 4M4 20l4-4M20 20l-4-4',boss:'M5 11a7 7 0 0 1 14 0v4l-3 2v3H8v-3l-3-2zM9 12.500h.01M15 12.500h.01',hold:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8.500 12l2.500 2.500 4.500-5',mayday:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM5.600 5.600l3.600 3.600M14.800 14.800l3.600 3.600M18.400 5.600l-3.600 3.600M9.200 14.800l-3.600 3.600',hole:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM2.500 15.500c4 3.500 15 1 19-7',dark:'M19 14.500A8 8 0 0 1 9.500 5a8 8 0 1 0 9.500 9.500zM17 4v4M15 6h4',siege:'M3 13h18l-3 6H6zM7 13V9h6v4M13 10h6M9 9V5'};
 const mico=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+MI_ICO[k]+'"/></svg>';

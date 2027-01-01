@@ -73,7 +73,7 @@ function sceneUp(w){const s=SC;if(!s)return;s.t+=w;s.shk=Math.max(0,s.shk-w*1.6)
     if(s.say&&t>s.say+.5){$('scQ').classList.remove('on')}if(!s.done&&t>=F[0])wrap()}
   if(s.k==='lose'){
     once2('st',.02,()=>{Snd.static();Snd.sad()});once2('ha',.42,()=>{const q=['ha1','ha4','ha3'][(LV.n+(S.miss||0))%3];s.ha=[q,s.t];Snd.voice(q,1.15);s.len=VOICES[q][0]});
-    once2('tt',.42+(s.len||2.5)+.12,()=>{const L=mi.fail?LINES.fail:LINES.lose;speak('raka',L[mi.fail?0:(LV.n*2+(S.miss||0))%L.length])});
+    once2('tt',.42+(s.len||2.5)+.12,()=>{const f=mi.fail&&!PAT,L=f?LINES.fail:LINES.lose;speak('raka',L[f?0:(LV.n*2+(S.miss||0)+(PAT?mi.i:0))%L.length])});
     if(s.say&&!s.ev.h2&&t>s.say+.55){s.ev.h2=1;s.ha=['ha2',s.t];Snd.voice('ha2',.8)}if(!s.done&&t>=F[0])wrap();if(R()<w*9)s.dust.push({x:R(-3,3),y:R(1,4),vx:R(-.3,.3),vy:-.4,t:0,l:R(1,2),s0:.02,s1:.02,c:HOT,a:.7,add:1,k:0,h:1.6,dr:0,g:0})}
   for(const p of s.dust){p.t+=w;const d=Math.exp(-p.dr*w);p.vx*=d;p.vy=p.vy*d+p.g*w;p.x+=p.vx*w;p.y+=p.vy*w}s.dust=s.dust.filter(p=>p.t<p.l)}
 

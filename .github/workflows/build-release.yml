@@ -42,7 +42,7 @@ jobs:
       - name: Build the App Bundle
         run: |
           cd android
-          ./gradlew bundleRelease --no-daemon
+          for i in 1 2 3; do ./gradlew bundleRelease --no-daemon && ok=1 && break; sleep 20; done; [ -n "${ok:-}" ]
 
       - name: Sign the bundle on GitHub (only when the signing secrets are set)
         id: sign
